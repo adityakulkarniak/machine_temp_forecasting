@@ -29,6 +29,8 @@ Project Structure
 machine_temp_forecasting/
 machine_temp_forecasting/
 
+
+```
 machine_temp_forecasting/
 │
 ├── data/
@@ -57,6 +59,9 @@ machine_temp_forecasting/
 │
 ├── requirements.txt
 └── README.md
+```
+
+
 
 
 
