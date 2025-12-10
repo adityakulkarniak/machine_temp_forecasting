@@ -28,6 +28,8 @@ Real-time machine monitoring
 Project Structure
 machine_temp_forecasting/
 machine_temp_forecasting/
+
+machine_temp_forecasting/
 │
 ├── data/
 │   ├── raw/
@@ -48,13 +50,14 @@ machine_temp_forecasting/
 │   └── 04_baseline_models.ipynb
 │
 ├── reports/
-│   └── figs/               # saved plots (optional)
+│   └── figs/
 │
 ├── src/
-│   └── main.py             # prediction utility
+│   └── main.py
 │
 ├── requirements.txt
 └── README.md
+
 
 
 Key Steps and Findings
