@@ -1,7 +1,37 @@
- Machine Temperature Forecasting (t+10 Minutes Ahead)
-Predicting machine temperature 10 minutes into the future using multivariate sensor data (temperature, vibration, current).
+Machine Temperature Forecasting (t+10)
+Predicting Machine Temperature 10 Minutes Into the Future Using Multivariate Sensor Data
 
-This project demonstrates a complete, end-to-end ML pipeline built with clean engineering practices.
+This project builds a complete, end-to-end time-series forecasting pipeline using 30 days of machine sensor data.
+The goal is to predict temperature 10 minutes ahead using 3 sensors:
+
+Temperature
+
+Vibration
+
+Current
+
+This repo follows a clean, industry-standard ML project structure with:
+
+✔ EDA
+✔ Preprocessing
+✔ Feature Engineering
+✔ Baseline & ML models
+✔ Final Ridge model
+✔ Prediction utilities
+✔ Exported final predictions
+✔ Production-ready folder layout
+
+ Project Goal
+
+Predict machine temperature (t+10 minutes) using historical sensor data to support:
+
+overheating detection
+
+load planning
+
+predictive maintenance
+
+real-time monitoring systems
 
  Project Structure
 machine_temp_forecasting/
@@ -9,7 +39,7 @@ machine_temp_forecasting/
 ├── data/
 │   ├── raw/
 │   │   └── machine_sensor_raw_30days.csv
-│   ├── processed/
+│   └── processed/
 │       ├── machine_sensor_clean.csv
 │       ├── machine_sensor_features.csv
 │       └── final_ridge_predictions_30days.csv
@@ -24,188 +54,139 @@ machine_temp_forecasting/
 │   ├── 03_feature_engineering.ipynb
 │   └── 04_baseline_models.ipynb
 │
+├── reports/
+│   └── figs/     # Saved plots
+│
 ├── src/
 │   ├── main.py
-│   ├── model_loader.py
-│   └── predict.py
-│
-├── reports/
-│   └── figs/  (plots)
+│   └── (optional future modules)
 │
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── .gitignore
 
- Project Goal
+ Key Steps & Findings
+1️ Exploratory Data Analysis
 
-To build a model that can forecast the machine’s temperature 10 minutes into the future based on multivariate sensor inputs:
+Strong daily temperature cycles
 
-Temperature
+Short-term autocorrelation
 
-Vibration
+Clear seasonality
 
-Current
+Occasional nonlinear temperature spikes
 
-Such forecasting enables early detection of overheating and supports machine predictive maintenance.
+Target horizon (t+10) is appropriate
 
- Dataset Summary
+2️ Preprocessing
 
-30 days of 1-minute interval readings
+Datetime parsing
 
-3 numerical sensor inputs
+Missing value interpolation
 
-Strong daily cycles
+Removing duplicates
 
-Occasional temperature spikes
+Saving a clean dataset
 
-Perfect dataset for time-series ML forecasting
+3 Feature Engineering
 
- 1. Exploratory Data Analysis (EDA)
+Created meaningful predictive features:
 
-Key observations:
+Lag features (1,2,5,10 minutes)
 
-Temperature shows strong daily sinusoidal cycles
+Rolling means & rolling standard deviations
 
-Vibration and current correlate with machine load
+Differences (rate of change)
 
-Occasional overheating spikes (difficult to forecast)
+Temporal features (hour, day, weekday)
 
-Data is autocorrelated → lag features are useful
+Resulting dataset → 40 engineered features
 
-Values missing at random → fixed via time-based interpolation
-
- 2. Preprocessing Steps
-
-✔ Converted timestamp to datetime index
-✔ Removed duplicates
-✔ Time-based interpolation for missing values
-✔ Resampled to ensure continuity
-✔ Saved clean dataset → machine_sensor_clean.csv
-
- 3. Feature Engineering
-
-Created features crucial for short-term forecasting:
-
-Time Features
-
-hour
-
-dayofweek
-
-day
-
-month
-
-Lag Features
-
-temp_lag_1, temp_lag_2, temp_lag_5, temp_lag_10
-
-same for vibration & current
-
-Rolling Window Statistics
-
-rollmean_3, rollmean_5, rollmean_10
-
-rollstd_3, rollstd_5, rollstd_10
-
-Difference Features
-
-temp_diff
-
-vibration_diff
-
-current_diff
-
-Target creation (t+10 forecast)
-df['temp_target'] = df['temp'].shift(-10)
-
-
-Saved engineered dataset → machine_sensor_features.csv.
-
- 4. Modeling & Results
-
-We evaluated:
-
+ 4 Baseline & ML Modeling
 Baseline (Persistence Model)
 
-Predict t+10 = temp(t)
-
 MAE = 1.637
-
 RMSE = 2.185
 
-Ridge Regression (Final Model)
+Linear Model → Ridge Regression
 
 MAE = 1.193
-
 RMSE = 1.575
 
-Best performance
+✔ Best performing model
+✔ Stable
+✔ Interpretable
+✔ Captures daily cycles
+✔ Handles linear structure very well
 
-Simple, stable, interpret-able
+Why not XGBoost?
 
-Captures linear dynamics perfectly
+XGBoost MAE = 1.203
+XGBoost RMSE = 1.584
 
-Follows daily cycles with smooth predictions
+→ Performs worse than Ridge
+→ Confirms system is mostly linear
 
-XGBoost
+Final Model Selected → Ridge Regression
 
-MAE = 1.203
+ Results
+✔ Strong alignment between predicted and actual temperature
+✔ Accurate t+10 forecasting for all 30 days
+✔ Errors remain low and stable except during rare spike events
+Visual Examples
 
-RMSE = 1.584
+Full 30-day actual vs predicted
 
-Underperformed → system mostly linear
+Zoomed-in first 500 points
 
- Key Visualizations
- Actual vs Predicted (Full 30 Days)
+Error over time plot
 
-Shows Ridge aligns smoothly with true temperature trends.
-
- Zoomed-in Short Window
-
-Shows minute-level accuracy and noise smoothing.
-
- Error Plot
-
-Shows most errors within ±3°C; rare spikes correspond to real overheating events.
+(Users will see these in the /reports/figs or notebooks.)
 
  Final Conclusion
-Ridge Regression is the optimal model for forecasting temperature 10 minutes ahead.
-It provides accurate, stable predictions and generalizes well across the 30-day test window.
-The system’s behavior is predominantly linear, making Ridge superior to nonlinear models.
+Ridge Regression is the optimal model for predicting machine
+temperature 10 minutes ahead. It outperforms more complex models
+and captures the essential linear patterns of machine behavior.
+Sudden spikes represent true machine events, not predictable
+patterns, and do not impact day-to-day forecasting accuracy.
 
- Saved Artifacts
+ How to Use the Model (Prediction Function)
 
-Final model → models/ridge_model.pkl
+Inside src/main.py:
 
-Scaler → models/scaler.pkl
+import joblib
+import pandas as pd
 
-Full predictions → data/processed/final_ridge_predictions_30days.csv
+def load_model():
+    model = joblib.load("models/ridge_model.pkl")
+    scaler = joblib.load("models/scaler.pkl")
+    return model, scaler
 
- Making a Prediction (Example)
-from src.predict import predict_temp_10min
-
-prediction = predict_temp_10min({
-    "temp": 55.2,
-    "vibration": 0.72,
-    "current": 8.1,
-    "hour": 14,
-    "dayofweek": 2,
-    "day": 24,
-    "month": 1,
-    "temp_lag_1": 54.9,
-    "temp_lag_2": 55.0,
-    ...
-})
-
-print("Predicted temperature after 10 minutes:", prediction)
+def predict_temp_10min(features_dict):
+    model, scaler = load_model()
+    df = pd.DataFrame([features_dict])
+    df_s = scaler.transform(df)
+    return model.predict(df_s)[0]
 
  Installation
 pip install -r requirements.txt
 
- Future Improvements
+ Technologies Used
 
-Add anomaly detection for spikes
+Python
 
-Try LSTM or Transformer models
+NumPy
 
-Deploy as REST API
+Pandas
+
+Scikit-learn
+
+XGBoost
+
+Matplotlib
+
+Jupyter Notebooks
+
+⭐ Author
+
+Aditya Kulkarni
