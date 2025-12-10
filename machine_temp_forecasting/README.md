@@ -27,6 +27,7 @@ Real-time machine monitoring
 
 Project Structure
 machine_temp_forecasting/
+machine_temp_forecasting/
 │
 ├── data/
 │   ├── raw/
