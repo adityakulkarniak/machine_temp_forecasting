@@ -47,13 +47,14 @@ machine_temp_forecasting/
 │   └── 04_baseline_models.ipynb
 │
 ├── reports/
-│   └── figs/          (optional: saved visualizations)
+│   └── figs/               # saved plots (optional)
 │
 ├── src/
-│   └── main.py        (prediction utility)
+│   └── main.py             # prediction utility
 │
 ├── requirements.txt
 └── README.md
+
 
 Key Steps and Findings
 1. Exploratory Data Analysis
