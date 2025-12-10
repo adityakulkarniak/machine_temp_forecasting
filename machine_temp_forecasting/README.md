@@ -1,8 +1,9 @@
 Machine Temperature Forecasting (t+10)
-Predicting Machine Temperature 10 Minutes Into the Future Using Multivariate Sensor Data
 
-This project builds a complete, end-to-end time-series forecasting pipeline using 30 days of machine sensor data.
-The goal is to predict temperature 10 minutes ahead using 3 sensors:
+Predicting machine temperature 10 minutes into the future using multivariate IoT sensor data.
+
+This project implements a complete end-to-end time-series forecasting pipeline using 30 days of machine sensor data.
+The forecasting target is temperature 10 minutes ahead (t+10), using the following sensors:
 
 Temperature
 
@@ -10,30 +11,21 @@ Vibration
 
 Current
 
-This repo follows a clean, industry-standard ML project structure with:
+The project follows a clean, industry-standard ML workflow including EDA, preprocessing, feature engineering, modeling, evaluation, and deployment utilities.
 
-✔ EDA
-✔ Preprocessing
-✔ Feature Engineering
-✔ Baseline & ML models
-✔ Final Ridge model
-✔ Prediction utilities
-✔ Exported final predictions
-✔ Production-ready folder layout
+Project Goals
 
- Project Goal
+The objective of this project is to build a reliable short-term forecasting model to support:
 
-Predict machine temperature (t+10 minutes) using historical sensor data to support:
+Overheating prevention
 
-overheating detection
+Load and operational planning
 
-load planning
+Predictive maintenance
 
-predictive maintenance
+Real-time machine monitoring
 
-real-time monitoring systems
-
- Project Structure
+Project Structure
 machine_temp_forecasting/
 │
 ├── data/
@@ -55,104 +47,103 @@ machine_temp_forecasting/
 │   └── 04_baseline_models.ipynb
 │
 ├── reports/
-│   └── figs/     # Saved plots
+│   └── figs/          (optional: saved visualizations)
 │
 ├── src/
-│   ├── main.py
-│   └── (optional future modules)
+│   └── main.py        (prediction utility)
 │
-├── README.md
 ├── requirements.txt
-└── .gitignore
+└── README.md
 
- Key Steps & Findings
-1️ Exploratory Data Analysis
+Key Steps and Findings
+1. Exploratory Data Analysis
 
 Strong daily temperature cycles
 
-Short-term autocorrelation
+High short-term autocorrelation
 
 Clear seasonality
 
 Occasional nonlinear temperature spikes
 
-Target horizon (t+10) is appropriate
+Forecast horizon of t+10 minutes is appropriate and predictable
 
-2️ Preprocessing
+2. Preprocessing
 
-Datetime parsing
+Parsed and indexed timestamps
 
-Missing value interpolation
+Interpolated missing values using time-based interpolation
 
-Removing duplicates
+Removed duplicate rows
 
-Saving a clean dataset
+Exported clean dataset for further processing
 
-3 Feature Engineering
+3. Feature Engineering
 
-Created meaningful predictive features:
+Engineered predictive features to capture temporal and sensor dynamics:
 
-Lag features (1,2,5,10 minutes)
+Lag features: 1, 2, 5, 10 minutes
 
-Rolling means & rolling standard deviations
+Rolling means and standard deviations: windows of 3, 5, 10
 
-Differences (rate of change)
+First differences (rate of change)
 
-Temporal features (hour, day, weekday)
+Temporal features: hour, day, weekday, month
 
-Resulting dataset → 40 engineered features
+The final dataset contains approximately 40 engineered features.
 
- 4 Baseline & ML Modeling
-Baseline (Persistence Model)
+4. Modeling
 
-MAE = 1.637
-RMSE = 2.185
+Baseline Model (Persistence)
 
-Linear Model → Ridge Regression
+MAE: 1.637
 
-MAE = 1.193
-RMSE = 1.575
+RMSE: 2.185
 
-✔ Best performing model
-✔ Stable
-✔ Interpretable
-✔ Captures daily cycles
-✔ Handles linear structure very well
+Ridge Regression (Final Model)
 
-Why not XGBoost?
+MAE: 1.193
 
-XGBoost MAE = 1.203
-XGBoost RMSE = 1.584
+RMSE: 1.575
 
-→ Performs worse than Ridge
-→ Confirms system is mostly linear
+Ridge Regression provides:
 
-Final Model Selected → Ridge Regression
+Best performance among tested models
 
- Results
-✔ Strong alignment between predicted and actual temperature
-✔ Accurate t+10 forecasting for all 30 days
-✔ Errors remain low and stable except during rare spike events
-Visual Examples
+Stable and interpretable predictions
 
-Full 30-day actual vs predicted
+Ability to capture linear behavior and daily cycles
 
-Zoomed-in first 500 points
+Strong generalization over all 30 test days
 
-Error over time plot
+XGBoost Results
 
-(Users will see these in the /reports/figs or notebooks.)
+MAE: 1.203
 
- Final Conclusion
-Ridge Regression is the optimal model for predicting machine
-temperature 10 minutes ahead. It outperforms more complex models
-and captures the essential linear patterns of machine behavior.
-Sudden spikes represent true machine events, not predictable
-patterns, and do not impact day-to-day forecasting accuracy.
+RMSE: 1.584
 
- How to Use the Model (Prediction Function)
+XGBoost underperformed compared to Ridge, confirming that the system behaves predominantly linearly and does not benefit from heavy nonlinear modeling.
 
-Inside src/main.py:
+Final Model Selected: Ridge Regression
+
+Results
+
+Accurate predictions for all 30 days of test data
+
+Strong alignment between actual and predicted temperatures
+
+Low and stable forecasting error
+
+Occasional large errors only during rare sudden temperature spikes, which represent true machine events
+
+Exported predictions file:
+data/processed/final_ridge_predictions_30days.csv
+
+Plots and analysis are available inside the notebooks.
+
+Prediction Usage
+
+Example usage from src/main.py:
 
 import joblib
 import pandas as pd
@@ -165,13 +156,16 @@ def load_model():
 def predict_temp_10min(features_dict):
     model, scaler = load_model()
     df = pd.DataFrame([features_dict])
-    df_s = scaler.transform(df)
-    return model.predict(df_s)[0]
+    df_scaled = scaler.transform(df)
+    return model.predict(df_scaled)[0]
 
- Installation
+
+This function returns the predicted temperature 10 minutes into the future.
+
+Installation
 pip install -r requirements.txt
 
- Technologies Used
+Technologies Used
 
 Python
 
@@ -181,12 +175,12 @@ Pandas
 
 Scikit-learn
 
-XGBoost
-
 Matplotlib
+
+XGBoost (evaluation only)
 
 Jupyter Notebooks
 
-⭐ Author
+Author
 
 Aditya Kulkarni
